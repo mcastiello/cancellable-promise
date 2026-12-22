@@ -2,7 +2,7 @@
 As the name suggests, this promise can be cancelled while still running.
 
 ### Install
-`yarn add @mcastiello/cancellable-promise`
+`pnpm add @mcastiello/cancellable-promise`
 
 `npm install @mcastiello/cancellable-promise`
 
@@ -11,7 +11,9 @@ As the name suggests, this promise can be cancelled while still running.
 ```ts
 import { CancellablePromise } from "@mcastiello/cancellable-promise";
 
-const promise = new CancellablePromise((resolve) => resolve("Hello World"));
+const promise = new CancellablePromise<string>((resolve) => {
+  setTimeout(() => resolve("Hello World"), 1000);
+});
 
 promise.cancel();
 
@@ -49,3 +51,18 @@ const waiting = async () => {
   console.log("One second is passed!");
 }
 ```
+
+## Development
+
+Use Node.js 24 and the pnpm version pinned in `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm quality:check
+pnpm build
+pnpm test
+```
+
+Run `pnpm quality:fix` to apply ESLint fixes.
+
+The build uses TypeScript 7. Jest and ESLint use the TypeScript 6 compatibility package for its compiler API.

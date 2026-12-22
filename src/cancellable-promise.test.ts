@@ -1,4 +1,4 @@
-import { CancellablePromise } from "./cancellable-promise";
+import { CancellablePromise } from "./index";
 
 describe("CancellablePromise", () => {
   test("It should be able to cancel a promise", async () => {
@@ -10,6 +10,14 @@ describe("CancellablePromise", () => {
 
     expect(await promise).toEqual(undefined);
   });
+  test("Canceling after resolution preserves the resolved value", async () => {
+    const promise = CancellablePromise.resolve(true);
+
+    promise.cancel();
+
+    await expect(promise).resolves.toBe(true);
+  });
+
   test("Wait for a specific amount of time", async () => {
     jest.useFakeTimers();
 
@@ -76,11 +84,7 @@ describe("CancellablePromise", () => {
     const deferred = CancellablePromise.defer(callback);
     const promise = deferred();
 
-    try {
-      await promise;
-    } catch (e) {
-      expect(e).toEqual(error);
-    }
+    await expect(promise).rejects.toBe(error);
   });
   test("It should generate a resolved promise", async () => {
     const promise = CancellablePromise.resolve(true);
@@ -91,10 +95,6 @@ describe("CancellablePromise", () => {
     const error = "Error";
     const promise = CancellablePromise.reject(error);
 
-    try {
-      await promise;
-    } catch (e) {
-      expect(e).toEqual(error);
-    }
+    await expect(promise).rejects.toBe(error);
   });
 });
